@@ -1,8 +1,10 @@
 using System.Text;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using OrderWorker.Data;
 using OrderWorker.Models;
+using OrderWorker.Services;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
@@ -11,13 +13,16 @@ namespace OrderWorker;
 public class OrderConsumer : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly RabbitMqProducer _rabbitMqProducer;
     private readonly ILogger<OrderConsumer> _logger;
     private const string QueueName = "order_queue";
 
-    public OrderConsumer(IServiceScopeFactory scopeFactory, ILogger<OrderConsumer> logger)
+    public OrderConsumer(IServiceScopeFactory scopeFactory, ILogger<OrderConsumer> logger, RabbitMqProducer rabbitMqProducer)
+        : base()
     {
         _scopeFactory = scopeFactory;
         _logger = logger;
+        _rabbitMqProducer = rabbitMqProducer;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -73,5 +78,12 @@ public class OrderConsumer : BackgroundService
         await dbContext.SaveChangesAsync(ct);
 
         _logger.LogInformation("Order {OrderId} status updated to Completed.", orderIdStr);
+
+        // Publish notification message
+        var notification = new { OrderId = order.Id.ToString(), Status = order.Status };
+        var json = JsonSerializer.Serialize(notification);
+        _rabbitMqProducer.PublishMessage("notification_queue", json);
+
+        _logger.LogInformation("Published notification for Order {OrderId} to notification_queue with status {Status}", order.Id, order.Status);
     }
 }
