@@ -1,8 +1,17 @@
+using Microsoft.AspNetCore.SignalR;
+using NotificationService;
+using NotificationService.Hubs;
+using NotificationService.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddSignalR();
+
+builder.Services.AddHostedService<NotificationConsumer>();
 
 var app = builder.Build();
 
@@ -13,6 +22,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.MapHub<OrderHub>("/orderhub");
 
 var summaries = new[]
 {
