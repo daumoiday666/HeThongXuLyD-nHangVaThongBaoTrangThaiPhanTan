@@ -16,7 +16,7 @@ Xây dựng hệ thống xử lý đơn hàng theo kiến trúc Microservices s�
 
 ---
 
-## 📈 Tiến độ thực hiện (Cập nhật ngày: 20/11/2026)
+## 📈 Tiến độ thực hiện (Cập nhật ngày: 26/11/2026)
 
 ### ✅ Đã hoàn thành
 - [x] Thiết lập môi trường phát triển: Windows 10 + WSL2 Ubuntu (Docker Engine).
