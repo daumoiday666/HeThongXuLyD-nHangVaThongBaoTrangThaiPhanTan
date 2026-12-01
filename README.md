@@ -10,8 +10,8 @@ Xây dựng hệ thống xử lý đơn hàng theo kiến trúc Microservices s�
 * **Ngôn ngữ:** C# (.NET 10)
 * **API:** ASP.NET Core Minimal API
 * **Cơ sở dữ liệu:** PostgreSQL (Chạy trong Docker)
-* **Message Broker:** RabbitMQ (Sẽ tích hợp ở bước tiếp theo)
-* **Real-time:** SignalR (Sẽ tích hợp ở bước tiếp theo)
+* **Message Broker:** RabbitMQ (Chạy trong Docker)
+* **Real-time:** SignalR
 * **Hạ tầng:** Docker & Docker Compose, WSL2 (Ubuntu)
 
 ---
