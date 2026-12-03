@@ -1,6 +1,6 @@
 # Hệ Thống Xử Lý Đơn Hàng Phân Tán (OrderSystem)
 
-Dự án bài tập lớn môn Phát triển ứng dụng phân tán.
+Dự án bài tập môn Phát triển ứng dụng phân tán.
 Xây dựng hệ thống xử lý đơn hàng theo kiến trúc Microservices sử dụng C# (.NET 10).
 
 ## 🏗️ Kiến trúc hệ thống (Mục tiêu)
@@ -12,7 +12,7 @@ Xây dựng hệ thống xử lý đơn hàng theo kiến trúc Microservices s�
 * **Cơ sở dữ liệu:** PostgreSQL (Chạy trong Docker)
 * **Message Broker:** RabbitMQ (Chạy trong Docker)
 * **Real-time:** SignalR
-* **Hạ tầng:** Docker & Docker Compose, WSL2 (Ubuntu)
+* **Hạ tầng vận hành:** Docker & Docker Compose, WSL2 (Ubuntu)
 
 ---
 
