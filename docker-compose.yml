@@ -1,9 +1,14 @@
 services:
+  # Message Broker
   rabbitmq:
     image: rabbitmq:3-management
     ports:
       - "5672:5672"
       - "15672:15672"
+    networks:
+      - order-network
+
+  # Database
   postgres:
     image: postgres:latest
     ports:
@@ -12,3 +17,61 @@ services:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres123
       - POSTGRES_DB=OrderDb
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - order-network
+
+  # Order API - ASP.NET Core Web API
+  order-api:
+    build:
+      context: ./OrderApi
+      dockerfile: Dockerfile
+    ports:
+      - "5066:8080"
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=OrderDb;Username=postgres;Password=postgres123
+      - RabbitMQ__Host=rabbitmq
+      - ASPNETCORE_ENVIRONMENT=Production
+    depends_on:
+      - postgres
+      - rabbitmq
+    networks:
+      - order-network
+
+  # Order Worker - Background Worker
+  order-worker:
+    build:
+      context: ./OrderWorker
+      dockerfile: Dockerfile
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=OrderDb;Username=postgres;Password=postgres123
+      - RabbitMQ__Host=rabbitmq
+      - DOTNET_ENVIRONMENT=Production
+    depends_on:
+      - postgres
+      - rabbitmq
+    networks:
+      - order-network
+
+  # Notification Service - ASP.NET Core with SignalR
+  notification-service:
+    build:
+      context: ./NotificationService
+      dockerfile: Dockerfile
+    ports:
+      - "5222:8080"
+    environment:
+      - RabbitMQ__Host=rabbitmq
+      - ASPNETCORE_ENVIRONMENT=Production
+    depends_on:
+      - rabbitmq
+    networks:
+      - order-network
+
+networks:
+  order-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
