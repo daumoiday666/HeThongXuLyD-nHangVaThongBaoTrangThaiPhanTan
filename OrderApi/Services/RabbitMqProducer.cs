@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using RabbitMQ.Client;
 using System.Text;
 
@@ -5,10 +6,19 @@ namespace OrderApi.Services;
 
 public class RabbitMqProducer : IDisposable
 {
-    private readonly string _hostName = "localhost";
-    private readonly int _port = 5672;
-    private readonly string _userName = "guest";
-    private readonly string _password = "guest";
+    private readonly string _hostName;
+    private readonly int _port;
+    private readonly string _userName;
+    private readonly string _password;
+
+    public RabbitMqProducer(IConfiguration configuration)
+    {
+        var section = configuration.GetSection("RabbitMQ");
+        _hostName = section["Host"] ?? "rabbitmq";
+        _port = int.Parse(section["Port"] ?? "5672");
+        _userName = section["User"] ?? "guest";
+        _password = section["Pass"] ?? "guest";
+    }
 
     public void PublishMessage(string queueName, string message)
     {

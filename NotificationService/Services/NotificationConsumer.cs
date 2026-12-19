@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using NotificationService.Hubs;
 using NotificationService.Models;
@@ -13,22 +14,30 @@ public class NotificationConsumer : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<NotificationConsumer> _logger;
+    private readonly IConfiguration _configuration;
     private const string QueueName = "notification_queue";
 
-    public NotificationConsumer(IServiceScopeFactory scopeFactory, ILogger<NotificationConsumer> logger)
+    public NotificationConsumer(IServiceScopeFactory scopeFactory, ILogger<NotificationConsumer> logger, IConfiguration configuration)
     {
         _scopeFactory = scopeFactory;
         _logger = logger;
+        _configuration = configuration;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        var section = _configuration.GetSection("RabbitMQ");
+        var host = section["Host"] ?? "rabbitmq";
+        var port = int.TryParse(section["Port"], out var parsedPort) ? parsedPort : 5672;
+        var user = section["User"] ?? "guest";
+        var password = section["Pass"] ?? "guest";
+
         var factory = new ConnectionFactory
         {
-            HostName = "localhost",
-            Port = 5672,
-            UserName = "guest",
-            Password = "guest"
+            HostName = host,
+            Port = port,
+            UserName = user,
+            Password = password
         };
 
         using var connection = factory.CreateConnection();

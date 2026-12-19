@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using OrderWorker.Data;
 using OrderWorker.Models;
@@ -14,20 +15,29 @@ public class OrderConsumer : BackgroundService
     private readonly ILogger<OrderConsumer> _logger;
     private const string QueueName = "order_queue";
 
-    public OrderConsumer(IServiceScopeFactory scopeFactory, ILogger<OrderConsumer> logger)
+    private readonly IConfiguration _configuration;
+
+    public OrderConsumer(IServiceScopeFactory scopeFactory, ILogger<OrderConsumer> logger, IConfiguration configuration)
     {
         _scopeFactory = scopeFactory;
         _logger = logger;
+        _configuration = configuration;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        var section = _configuration.GetSection("RabbitMQ");
+        var host = section["Host"] ?? "rabbitmq";
+        var port = int.TryParse(section["Port"], out var parsedPort) ? parsedPort : 5672;
+        var user = section["User"] ?? "guest";
+        var password = section["Pass"] ?? "guest";
+
         var factory = new ConnectionFactory
         {
-            HostName = "localhost",
-            Port = 5672,
-            UserName = "guest",
-            Password = "guest"
+            HostName = host,
+            Port = port,
+            UserName = user,
+            Password = password
         };
 
         using var connection = factory.CreateConnection();
