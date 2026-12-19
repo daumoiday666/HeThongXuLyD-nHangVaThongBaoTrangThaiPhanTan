@@ -13,8 +13,8 @@ public class RabbitMqProducer : IDisposable
 
     public RabbitMqProducer(IConfiguration configuration)
     {
-        var section = configuration.GetSection("RabbitMq");
-        _hostName = section["Host"] ?? "localhost";
+        var section = configuration.GetSection("RabbitMQ");
+        _hostName = section["Host"] ?? "rabbitmq";
         _port = int.Parse(section["Port"] ?? "5672");
         _userName = section["User"] ?? "guest";
         _password = section["Pass"] ?? "guest";
